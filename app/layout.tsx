@@ -2,6 +2,7 @@ import './globals.css';
 import type { Metadata } from 'next';
 import { Providers } from './providers';
 
+import ChatwootLoader from "./ChatwootLoader";
 export const metadata: Metadata = {
   title: 'StudyFlow — Plataforma de Gestão de Estudos com IA',
   description:
@@ -76,6 +77,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <Providers>{children}</Providers>
+              <ChatwootLoader />
       </body>
     </html>
   );

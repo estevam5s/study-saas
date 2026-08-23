@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useState, FormEvent, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { BookOpen, Mail, Lock, ArrowRight, AlertCircle, Loader2, Eye, EyeOff } from "lucide-react";
+import { loadTurnstile, ensureHuman, TURNSTILE_SITE_KEY } from "@/lib/turnstile-client";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -14,7 +15,12 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: FormEvent) => {
+
+  useEffect(() => { loadTurnstile(); }, []);
+  const handleSubmit = async (e: FormEvent) => {
+    if (typeof (e as any)?.preventDefault === "function") (e as any).preventDefault();
+    const __h = await ensureHuman(); if (!__h.ok) { try { (setError as any)(__h.reason || "Verificação anti-robô falhou."); } catch {} return; }
+
     e.preventDefault();
     setError("");
     setLoading(true);
@@ -154,6 +160,9 @@ export default function LoginPage() {
                 </div>
               )}
 
+              {TURNSTILE_SITE_KEY && (
+                <div className="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY} data-theme="auto" data-language="pt-br" data-size="flexible" />
+              )}
               <button
                 type="submit"
                 disabled={loading}
